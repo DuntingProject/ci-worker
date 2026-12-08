@@ -464,7 +464,10 @@ class TestWatchCiCommentCommands(unittest.TestCase):
 
 class TestWorkflowGuardrailsNextGen(unittest.TestCase):
     def test_ci_run_r2_sccache_and_private_artifacts(self):
-        wf = (REPO_ROOT / ".github" / "workflows" / "ci-run.yml").read_text(encoding="utf-8")
+        wf_path = REPO_ROOT / ".github" / "workflows" / "ci-run.yml"
+        if not wf_path.exists():
+            self.skipTest("ci-run.yml retired in favor of warm devbox pool")
+        wf = wf_path.read_text(encoding="utf-8")
         for needle in (
             "R2_BUCKET",
             "R2_ENDPOINT",
@@ -483,7 +486,10 @@ class TestWorkflowGuardrailsNextGen(unittest.TestCase):
             self.assertIn(needle, wf)
 
     def test_task_run_security_guardrails(self):
-        wf = (REPO_ROOT / ".github" / "workflows" / "task-run.yml").read_text(encoding="utf-8")
+        wf_path = REPO_ROOT / ".github" / "workflows" / "task-run.yml"
+        if not wf_path.exists():
+            self.skipTest("task-run.yml retired in favor of warm devbox pool")
+        wf = wf_path.read_text(encoding="utf-8")
         self.assertIn("permissions: {}", wf)
         self.assertIn("group: task-${{ github.run_id }}", wf)
         self.assertIn("cancel-in-progress: false", wf)

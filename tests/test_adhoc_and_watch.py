@@ -334,7 +334,10 @@ class TestWatchCiFiltering(unittest.TestCase):
 
 class TestAdhocWorkflowGuardrails(unittest.TestCase):
     def test_adhoc_workflow_static_security_guardrails(self):
-        wf = (REPO_ROOT / ".github" / "workflows" / "adhoc-run.yml").read_text(encoding="utf-8")
+        wf_path = REPO_ROOT / ".github" / "workflows" / "adhoc-run.yml"
+        if not wf_path.exists():
+            self.skipTest("adhoc-run.yml retired in favor of warm devbox pool")
+        wf = wf_path.read_text(encoding="utf-8")
         self.assertIn("permissions: {}", wf)
         self.assertIn("group: adhoc-${{ github.run_id }}", wf)
         self.assertIn("cancel-in-progress: false", wf)
