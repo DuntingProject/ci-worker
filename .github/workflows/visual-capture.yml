@@ -1,0 +1,57 @@
+name: Dunting 实况视觉采集
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_boards:
+        description: "目标模块画廊 ID（逗号分隔；留空或 all 表示全量）"
+        required: false
+        type: string
+        default: "all"
+      platforms:
+        description: "目标平台覆盖（逗号分隔，如 windows,linux；留空读取清单）"
+        required: false
+        type: string
+        default: ""
+      release_tag:
+        description: "目标 Release 标签（默认 latest）"
+        required: false
+        type: string
+        default: "latest"
+      force_full:
+        description: "强制跳过水位线早退并执行全量矩阵"
+        required: false
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+  issues: write
+  actions: read
+
+jobs:
+  visual-capture:
+    name: 调用实况视觉采集
+    uses: pengjiaxusz/pengj-templates/.github/workflows/visual-capture-reusable.yml@main
+    with:
+      target_repo: "DuntingProject/dunting"
+      manifest_path: ".github/visual-manifest.toml"
+      trigger_mode: ${{ github.event_name == 'schedule' && 'watermark' || 'manual' }}
+      target_boards: ${{ inputs.target_boards || 'all' }}
+      platforms: ${{ inputs.platforms || '' }}
+      force_full: ${{ github.event_name == 'workflow_dispatch' && inputs.force_full == true }}
+      release_repo: "DuntingProject/dunting"
+      release_tag: ${{ inputs.release_tag || 'latest' }}
+      asset_patterns_json: '{"windows":"Dunting-Portable-*-win64.zip","linux":"Dunting-Portable-*-linux-x86_64.tar.gz"}'
+      install_mode: "archive"
+      watermark_var: "VISUAL_CAPTURE_WATERMARK"
+      sync_script: ".agents/skills/visual-boards/scripts/sync-visual-board.mjs"
+      enable_lavapipe: true
+      enable_vdd: true
+      regression_issue_title: "[Visual Regression]"
+      submodules: "false"
+    secrets:
+      attach_token: ${{ secrets.TARGET_TOKEN }}
+      release_token: ${{ secrets.TARGET_TOKEN }}
